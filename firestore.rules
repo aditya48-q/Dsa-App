@@ -1,0 +1,270 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidConceptualStatus(status) {
+      return status is string &&
+             status.size() >= 1 && status.size() <= 20 &&
+             status in ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'NEEDS_REVISION'];
+    }
+
+    function isValidPracticeStatus(status) {
+      return status is string &&
+             status.size() >= 1 && status.size() <= 20 &&
+             status in ['NOT_ATTEMPTED', 'ATTEMPTED', 'SOLVED', 'NEEDS_REVISION'];
+    }
+
+    function isValidSessionStatus(status) {
+      return status is string &&
+             status.size() >= 1 && status.size() <= 20 &&
+             status in ['IN_PROGRESS', 'COMPLETED', 'NEEDS_REVISION'];
+    }
+
+    function isValidJourneyProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() <= 80 &&
+             data.currentPhase is int && data.currentPhase >= 1 && data.currentPhase <= 4 &&
+             data.currentChapterId is string && data.currentChapterId.size() >= 1 && data.currentChapterId.size() <= 32 &&
+             data.currentTopicId is string && data.currentTopicId.size() <= 64 &&
+             data.lastLessonId is string && data.lastLessonId.size() <= 64 &&
+             data.lastLessonTitle is string && data.lastLessonTitle.size() <= 120 &&
+             data.lastChapterTitle is string && data.lastChapterTitle.size() <= 120 &&
+             data.lastSectionIndex is int && data.lastSectionIndex >= 0 && data.lastSectionIndex <= 20 &&
+             data.lastCompletedLessonId is string && data.lastCompletedLessonId.size() <= 64 &&
+             data.assessmentsEnabled is bool &&
+             data.totalLearningTimeSec is int && data.totalLearningTimeSec >= 0 && data.totalLearningTimeSec <= 100000000 &&
+             data.currentStreakDays is int && data.currentStreakDays >= 0 && data.currentStreakDays <= 10000 &&
+             data.longestStreakDays is int && data.longestStreakDays >= 0 && data.longestStreakDays <= 10000 &&
+             data.lastActiveDayKey is string && data.lastActiveDayKey.size() <= 16 &&
+             data.lastActiveAt is timestamp && data.lastActiveAt <= request.time &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChapterProgress(data, userId, chapterId) {
+      return data.userId is string && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.chapterId is string && data.chapterId == chapterId && data.chapterId.size() >= 1 && data.chapterId.size() <= 32 &&
+             isValidConceptualStatus(data.status) &&
+             data.manualOverride is bool &&
+             data.completionConfirmed is bool &&
+             data.assessmentPassed is bool &&
+             data.assessmentBestScore is int && data.assessmentBestScore >= 0 && data.assessmentBestScore <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTopicProgress(data, userId, lessonId) {
+      return data.userId is string && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.chapterId is string && data.chapterId.size() >= 1 && data.chapterId.size() <= 32 &&
+             data.lessonId is string && data.lessonId == lessonId && data.lessonId.size() >= 1 && data.lessonId.size() <= 64 &&
+             isValidConceptualStatus(data.status) &&
+             data.lastSectionIndex is int && data.lastSectionIndex >= 0 && data.lastSectionIndex <= 20 &&
+             data.timeSpentSec is int && data.timeSpentSec >= 0 && data.timeSpentSec <= 10000000 &&
+             data.studied is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPracticeProgress(data, userId, problemId) {
+      return data.userId is string && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.problemId is string && data.problemId == problemId && data.problemId.size() >= 1 && data.problemId.size() <= 32 &&
+             data.chapterId is string && data.chapterId.size() >= 1 && data.chapterId.size() <= 32 &&
+             isValidPracticeStatus(data.status) &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLearningSession(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.chapterId is string && data.chapterId.size() >= 1 && data.chapterId.size() <= 32 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 120 &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 64 &&
+             data.lessonTitle is string && data.lessonTitle.size() >= 1 && data.lessonTitle.size() <= 120 &&
+             data.startedAtMs is int && data.startedAtMs >= 0 &&
+             data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+             data.dayKey is string && data.dayKey.size() >= 10 && data.dayKey.size() <= 16 &&
+             isValidSessionStatus(data.completionStatus) &&
+             data.problemsSolvedDelta is int && data.problemsSolvedDelta >= 0 && data.problemsSolvedDelta <= 500 &&
+             data.lastActiveAt is timestamp && data.lastActiveAt <= request.time &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /profile/{docId} {
+        allow get: if isOwner(userId) && docId == 'journey';
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         docId == 'journey' &&
+                         incoming().keys().hasAll([
+                           'userId', 'displayName', 'currentPhase', 'currentChapterId',
+                           'currentTopicId', 'lastLessonId', 'lastLessonTitle', 'lastChapterTitle',
+                           'lastSectionIndex', 'lastCompletedLessonId', 'assessmentsEnabled',
+                           'totalLearningTimeSec', 'currentStreakDays', 'longestStreakDays',
+                           'lastActiveDayKey', 'lastActiveAt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'displayName', 'currentPhase', 'currentChapterId',
+                           'currentTopicId', 'lastLessonId', 'lastLessonTitle', 'lastChapterTitle',
+                           'lastSectionIndex', 'lastCompletedLessonId', 'assessmentsEnabled',
+                           'totalLearningTimeSec', 'currentStreakDays', 'longestStreakDays',
+                           'lastActiveDayKey', 'lastActiveAt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidJourneyProfile(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         docId == 'journey' &&
+                         isValidJourneyProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'currentPhase', 'currentChapterId', 'currentTopicId',
+                           'lastLessonId', 'lastLessonTitle', 'lastChapterTitle', 'lastSectionIndex',
+                           'lastCompletedLessonId', 'assessmentsEnabled', 'totalLearningTimeSec',
+                           'currentStreakDays', 'longestStreakDays', 'lastActiveDayKey',
+                           'lastActiveAt', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && docId == 'journey';
+      }
+
+      match /chapter_progress/{chapterId} {
+        allow get: if isOwner(userId) && isValidId(chapterId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(chapterId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'chapterId', 'status', 'manualOverride',
+                           'completionConfirmed', 'assessmentPassed', 'assessmentBestScore',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'chapterId', 'status', 'manualOverride',
+                           'completionConfirmed', 'assessmentPassed', 'assessmentBestScore',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidChapterProgress(incoming(), userId, chapterId);
+        allow update: if isOwner(userId) &&
+                         isValidId(chapterId) &&
+                         isValidChapterProgress(incoming(), userId, chapterId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().chapterId == existing().chapterId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'manualOverride', 'completionConfirmed',
+                           'assessmentPassed', 'assessmentBestScore', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(chapterId);
+      }
+
+      match /topic_progress/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'chapterId', 'lessonId', 'status',
+                           'lastSectionIndex', 'timeSpentSec', 'studied',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'chapterId', 'lessonId', 'status',
+                           'lastSectionIndex', 'timeSpentSec', 'studied',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTopicProgress(incoming(), userId, lessonId);
+        allow update: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         isValidTopicProgress(incoming(), userId, lessonId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().chapterId == existing().chapterId &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'lastSectionIndex', 'timeSpentSec', 'studied', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+
+      match /practice_progress/{problemId} {
+        allow get: if isOwner(userId) && isValidId(problemId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(problemId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'problemId', 'chapterId', 'status',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'problemId', 'chapterId', 'status',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPracticeProgress(incoming(), userId, problemId);
+        allow update: if isOwner(userId) &&
+                         isValidId(problemId) &&
+                         isValidPracticeProgress(incoming(), userId, problemId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().problemId == existing().problemId &&
+                         incoming().chapterId == existing().chapterId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'notes', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(problemId);
+      }
+
+      match /learning_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'chapterId', 'chapterTitle', 'lessonId', 'lessonTitle',
+                           'startedAtMs', 'durationSec', 'dayKey', 'completionStatus',
+                           'problemsSolvedDelta', 'lastActiveAt', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'chapterId', 'chapterTitle', 'lessonId', 'lessonTitle',
+                           'startedAtMs', 'durationSec', 'dayKey', 'completionStatus',
+                           'problemsSolvedDelta', 'lastActiveAt', 'createdAt'
+                         ]) &&
+                         isValidLearningSession(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidLearningSession(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().chapterId == existing().chapterId &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().startedAtMs == existing().startedAtMs &&
+                         incoming().dayKey == existing().dayKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'durationSec', 'completionStatus', 'problemsSolvedDelta', 'lastActiveAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

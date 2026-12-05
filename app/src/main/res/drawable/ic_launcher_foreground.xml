@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Connecting graph/tree edges inside 66dp safe zone (21..87) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,33 L36,54 M54,33 L72,54 M36,54 L29,73 M36,54 L46,73 M72,54 L62,73 M72,54 L79,73"
+        android:strokeWidth="4.2"
+        android:strokeColor="#91A7FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Highlighted optimal path -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,33 L72,54 L62,73"
+        android:strokeWidth="4.8"
+        android:strokeColor="#38D9A9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Root node -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,25 A8,8 0 1,0 54,41 A8,8 0 1,0 54,25 Z" />
+    <!-- Left & Right mid nodes -->
+    <path
+        android:fillColor="#DBE4FF"
+        android:pathData="M36,47 A7,7 0 1,0 36,61 A7,7 0 1,0 36,47 Z" />
+    <path
+        android:fillColor="#38D9A9"
+        android:pathData="M72,47 A7,7 0 1,0 72,61 A7,7 0 1,0 72,47 Z" />
+    <!-- Leaf nodes -->
+    <path
+        android:fillColor="#BAC8FF"
+        android:pathData="M29,67.5 A5.5,5.5 0 1,0 29,78.5 A5.5,5.5 0 1,0 29,67.5 Z" />
+    <path
+        android:fillColor="#BAC8FF"
+        android:pathData="M46,67.5 A5.5,5.5 0 1,0 46,78.5 A5.5,5.5 0 1,0 46,67.5 Z" />
+    <path
+        android:fillColor="#63E6BE"
+        android:pathData="M62,67 A6,6 0 1,0 62,79 A6,6 0 1,0 62,67 Z" />
+    <path
+        android:fillColor="#BAC8FF"
+        android:pathData="M79,67.5 A5.5,5.5 0 1,0 79,78.5 A5.5,5.5 0 1,0 79,67.5 Z" />
+</vector>

@@ -1,0 +1,6 @@
+{
+  "name": "DSAverse",
+  "description": "Intelligent personal DSA learning tracker with dual conceptual and coding progress, session history, analytics, cloud sync, and Gemini-powered study recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

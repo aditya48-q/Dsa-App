@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">DSAverse</string>
+    <string name="nav_journey">Journey</string>
+    <string name="nav_curriculum">Chapters</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_history">History</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="auth_title">DSAverse</string>
+    <string name="auth_subtitle">Your intelligent personal DSA learning companion. Track conceptual mastery and coding practice separately across all 18 chapters.</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_demo_button">Continue in Local Demo Mode</string>
+    <string name="welcome_back_banner">Welcome back! Continue from where you left off.</string>
+    <string name="action_continue_learning">Continue Learning</string>
+    <string name="action_resume_learning">Resume Learning</string>
+    <string name="widget_your_dsa_journey">Your DSA Journey</string>
+    <string name="section_my_learning_journey">My Learning Journey</string>
+    <string name="ai_coach_title">Gemini Study Coach</string>
+    <string name="ai_coach_refresh">Analyze My Progress</string>
+    <string name="sign_out">Sign Out</string>
+</resources>

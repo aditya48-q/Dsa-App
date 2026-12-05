@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "JourneyProfile": {
+      "title": "JourneyProfile",
+      "description": "User's active DSA learning cursor, streak, study time totals, and smart-resume metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "displayName": { "type": "string", "description": "Learner display name." },
+        "currentPhase": { "type": "integer", "description": "Current learning phase (1-4)." },
+        "currentChapterId": { "type": "string", "description": "Active chapter identifier (ch_01..ch_18)." },
+        "currentTopicId": { "type": "string", "description": "Active topic/lesson identifier." },
+        "lastLessonId": { "type": "string", "description": "Most recently opened lesson identifier." },
+        "lastLessonTitle": { "type": "string", "description": "Display title of most recently opened lesson." },
+        "lastChapterTitle": { "type": "string", "description": "Display title of most recently opened chapter." },
+        "lastSectionIndex": { "type": "integer", "description": "Exact section index inside the last lesson." },
+        "lastCompletedLessonId": { "type": "string", "description": "Most recently completed lesson identifier." },
+        "assessmentsEnabled": { "type": "boolean", "description": "Whether chapter assessments are required for completion." },
+        "totalLearningTimeSec": { "type": "integer", "description": "Cumulative conceptual study time in seconds." },
+        "currentStreakDays": { "type": "integer", "description": "Current consecutive active learning streak in days." },
+        "longestStreakDays": { "type": "integer", "description": "Longest learning streak achieved in days." },
+        "lastActiveDayKey": { "type": "string", "description": "ISO date key (YYYY-MM-DD) of last study activity." },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last study activity (FieldValue.serverTimestamp())." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "currentPhase",
+        "currentChapterId",
+        "currentTopicId",
+        "lastLessonId",
+        "lastLessonTitle",
+        "lastChapterTitle",
+        "lastSectionIndex",
+        "lastCompletedLessonId",
+        "assessmentsEnabled",
+        "totalLearningTimeSec",
+        "currentStreakDays",
+        "longestStreakDays",
+        "lastActiveDayKey",
+        "lastActiveAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Per-chapter conceptual completion status, confirmation, manual override, and assessment state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "chapterId": { "type": "string", "description": "Curriculum chapter ID (ch_01..ch_18)." },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVISION"],
+          "description": "Conceptual chapter status."
+        },
+        "manualOverride": { "type": "boolean", "description": "True if user manually overrode chapter status." },
+        "completionConfirmed": { "type": "boolean", "description": "True when user explicitly confirmed chapter completion." },
+        "assessmentPassed": { "type": "boolean", "description": "True when chapter revision quiz was passed." },
+        "assessmentBestScore": { "type": "integer", "description": "Highest percentage score (0-100) on chapter quiz." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "chapterId",
+        "status",
+        "manualOverride",
+        "completionConfirmed",
+        "assessmentPassed",
+        "assessmentBestScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Individual topic/lesson conceptual progress and studied state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "chapterId": { "type": "string", "description": "Parent chapter ID." },
+        "lessonId": { "type": "string", "description": "Unique topic/lesson ID." },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVISION"],
+          "description": "Lesson conceptual status."
+        },
+        "lastSectionIndex": { "type": "integer", "description": "Exact section index inside this lesson." },
+        "timeSpentSec": { "type": "integer", "description": "Total time spent studying this lesson in seconds." },
+        "studied": { "type": "boolean", "description": "True once the learner has studied this lesson." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "chapterId",
+        "lessonId",
+        "status",
+        "lastSectionIndex",
+        "timeSpentSec",
+        "studied",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PracticeProgress": {
+      "title": "PracticeProgress",
+      "description": "Coding practice progress for LeetCode problems from Striver's A2Z DSA Sheet, tracked separately from conceptual learning.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "problemId": { "type": "string", "description": "LeetCode problem key (e.g. lc_53)." },
+        "chapterId": { "type": "string", "description": "Associated curriculum chapter ID." },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_ATTEMPTED", "ATTEMPTED", "SOLVED", "NEEDS_REVISION"],
+          "description": "Coding practice status."
+        },
+        "notes": { "type": "string", "description": "Optional user solution notes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "problemId",
+        "chapterId",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningSession": {
+      "title": "LearningSession",
+      "description": "Automatic learning session record capturing lesson, chapter, duration, and completion outcome.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "chapterId": { "type": "string", "description": "Studied chapter ID." },
+        "chapterTitle": { "type": "string", "description": "Studied chapter title." },
+        "lessonId": { "type": "string", "description": "Studied lesson ID." },
+        "lessonTitle": { "type": "string", "description": "Studied lesson title." },
+        "startedAtMs": { "type": "integer", "description": "Client epoch ms when the session started." },
+        "durationSec": { "type": "integer", "description": "Active session duration in seconds." },
+        "dayKey": { "type": "string", "description": "ISO date key YYYY-MM-DD." },
+        "completionStatus": {
+          "type": "string",
+          "enum": ["IN_PROGRESS", "COMPLETED", "NEEDS_REVISION"],
+          "description": "Lesson status at end of session."
+        },
+        "problemsSolvedDelta": { "type": "integer", "description": "Practice problems solved during this session." },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Last active server timestamp (FieldValue.serverTimestamp())." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "chapterId",
+        "chapterTitle",
+        "lessonId",
+        "lessonTitle",
+        "startedAtMs",
+        "durationSec",
+        "dayKey",
+        "completionStatus",
+        "problemsSolvedDelta",
+        "lastActiveAt",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/JourneyProfile" },
+      "description": "Normalized user journey summary document (docId = 'journey')."
+    },
+    "/users/{userId}/chapter_progress/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Individual progress documents for each of the 18 DSA chapters."
+    },
+    "/users/{userId}/topic_progress/{lessonId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Individual progress documents for every topic/lesson."
+    },
+    "/users/{userId}/practice_progress/{problemId}": {
+      "schema": { "$ref": "#/entities/PracticeProgress" },
+      "description": "Separate coding practice tracker for Striver A2Z LeetCode problems."
+    },
+    "/users/{userId}/learning_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LearningSession" },
+      "description": "Automatic study session history records."
+    }
+  }
+}
